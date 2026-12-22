@@ -1,8 +1,7 @@
-
 # ExpenseAnalyzer
 
 ## About the Project
-ExpenseAnalyzer is a Python-based application that reads expense records from a CSV file and provides useful spending summaries.
+ExpenseAnalyzer is a Python-based application that helps users record, manage, search, and analyse their daily expenses using CSV and JSON files.
 
 ## Features
 - Load expenses from a CSV file.
@@ -10,23 +9,35 @@ ExpenseAnalyzer is a Python-based application that reads expense records from a 
 - Calculate total expenses.
 - Display category-wise expense summaries.
 - Identify the biggest expense.
-- Handle missing or invalid CSV data.
+- Add new expense records.
+- Save expenses to a CSV file.
+- Search expenses by description (case-insensitive).
+- Export category-wise summaries to a JSON file.
+- Handle invalid expense amounts.
 - Interactive menu-driven interface.
 
 ## Technologies Used
 - Python
 - CSV module
+- JSON module
+- Object-Oriented Programming (OOP)
 
 ## Project Structure
 
+```text
 ExpenseAnalyzer/
 │
 ├── data/
-│   └── expenses.csv
+│   ├── expenses.csv
+│   └── test_expenses.csv
 │
 ├── main.py
-│
-└── README.md
+├── tracker.py
+├── storage.py
+├── report.json
+├── README.md
+└── .gitignore
+```
 
 ## How to Run
 
@@ -35,17 +46,40 @@ ExpenseAnalyzer/
 3. Open the terminal.
 4. Run:
 
+```bash
 python main.py
+```
+
+5. Select an option from the menu.
 
 ## Sample Results
 
-- Total records: 18
-- Total expenses: Rs. 4310
+- Original records: 18
+- Total expenses before adding a new record: Rs. 4310
+- New expense added: Evening snacks
+- New expense amount: Rs. 50
+- Updated total expenses: Rs. 4360
 - Biggest expense: Headphones
 - Biggest expense amount: Rs. 1200
+
+## Python Concepts Practised
+- Classes and Objects
+- Constructors (`__init__`)
+- Special methods (`__str__`)
+- Methods and Functions
+- Modules and Imports
+- Lists and Dictionaries
+- CSV File Handling
+- JSON File Handling
+- Exception Handling
+- Case-insensitive Searching
 
 ## Author
 Poovarasan R
 
 ## Internship Project
 SkillMe - Python Engineering Internship
+
+## Project Progress
+- Week 1: CSV Reader and Expense Summariser – Completed.
+- Week 2: Classes, Modules and Clean Data – Completed.
