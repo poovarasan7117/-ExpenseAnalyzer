@@ -1,3 +1,5 @@
+import db
+
 class Expense:
     def __init__(self, date, category, description, amount):
         self.date = date
@@ -9,49 +11,40 @@ class Expense:
         return f"{self.date} | {self.category} | {self.description} | Rs. {self.amount:.2f}"
 
 class ExpenseTracker:
-    def __init__(self):
-        self.expenses = []
 
     def add_expense(self, expense):
-        self.expenses.append(expense)
-    
+        return db.add_expense(expense)
+
+    def get_all_expenses(self):
+        rows = db.get_all_expenses()
+
+        return [
+            Expense(date, category, description, amount)
+            for date, category, description, amount in rows
+        ]
+
     def total_spent(self):
-        total = 0
-        for expense in self.expenses:
-            total += expense.amount
-        return total
-    
+        expenses = self.get_all_expenses()
+        return sum(expense.amount for expense in expenses)
+
     def category_summary(self):
-        summary = {}
+        return db.totals_by_category()
 
-        for expense in self.expenses:
-            category = expense.category
-
-            if category in summary:
-                summary[category] += expense.amount
-            else:
-                summary[category] = expense.amount
-
-        return summary
     def biggest_expense(self):
-        if not self.expenses:
+        expenses = self.get_all_expenses()
+
+        if not expenses:
             return None
- 
-        biggest = self.expenses[0]
 
-        for expense in self.expenses:
-            if expense.amount > biggest.amount:
-                biggest = expense
+        return max(expenses, key=lambda expense: expense.amount)
 
-        return biggest
     def search_expenses(self, keyword):
-        results = []
+        expenses = self.get_all_expenses()
 
-        for expense in self.expenses:
-            if keyword.lower() in expense.description.lower():
-                results.append(expense)
-
-        return results
+        return [
+            expense for expense in expenses
+            if keyword.lower() in expense.description.lower()
+        ]
 
 if __name__ == "__main__":
     tracker = ExpenseTracker()

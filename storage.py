@@ -1,6 +1,7 @@
 import csv
 import json
 from tracker import Expense, ExpenseTracker
+from datetime import datetime
 
 
 def load_expenses(path):
@@ -14,20 +15,36 @@ def load_expenses(path):
         if not required_columns.issubset(reader.fieldnames or []):
             raise ValueError("CSV file has missing or incorrect columns.")
 
+
         for row in reader:
-            row["date"] = row["date"].strip()
-            row["category"] = row["category"].strip().title()
-            row["description"] = row["description"].strip()
-            row["amount"] = float(row["amount"])
+            try:
+                date = row["date"].strip()
+                category = row["category"].strip().title()
+                description = row["description"].strip()
+                amount = float(row["amount"])
 
-            expense = Expense(
-                row["date"],
-                row["category"],
-                row["description"],
-                row["amount"]
-            )
+                datetime.strptime(date, "%Y-%m-%d")
 
-            expenses.append(expense)
+                if not category or not description:
+                    raise ValueError("Category or description is empty.")
+
+                if amount <= 0:
+                    raise ValueError("Amount must be greater than zero.")
+
+                expense = Expense(
+                    date,
+                    category,
+                    description,
+                    amount
+                )
+
+                expenses.append(expense)
+
+            except (ValueError, TypeError, AttributeError) as error:
+                raise ValueError(
+                    f"Invalid expense record: {row}. Error: {error}"
+                )
+
 
     return expenses
 
@@ -50,4 +67,4 @@ def save_expenses(path, expenses):
 
 def export_report(path, summary):
     with open(path, "w") as file:
-        json.dump(summary, file, indent=4)  
+        json.dump(summary, file, indent=4)

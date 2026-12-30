@@ -1,132 +1,145 @@
 
+import argparse
+from datetime import datetime
 from tracker import Expense, ExpenseTracker
-from storage import load_expenses, save_expenses, export_report
+from storage import load_expenses
+import db
 
+def validate_date(date):
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
 
-def display_menu():
-    print("\n========== ExpenseAnalyzer ==========")
-    print("1. View All Expenses")
-    print("2. View Total Expenses")
-    print("3. Category-wise Summary")
-    print("4. Biggest Expense")
-    print("5. Search Expense")
-    print("6. Add New Expense")
-    print("7. Export Category Report")
-    print("8. Exit")
+def main():
+    parser = argparse.ArgumentParser(
+        description="ExpenseAnalyzer - Track your expenses"
+    )
 
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
 
-if __name__ == "__main__":
+    # Add command
+    add_parser = subparsers.add_parser(
+        "add",
+        help="Add a new expense"
+    )
 
+    add_parser.add_argument("--date", required=True)
+    add_parser.add_argument("--category", required=True)
+    add_parser.add_argument("--description", required=True)
+    add_parser.add_argument("--amount", type=float, required=True)
+
+    # Summary command
+    summary_parser = subparsers.add_parser(
+        "summary",
+        help="View expense summary"
+    )
+
+    summary_parser.add_argument("--month")
+
+    # List command
+    subparsers.add_parser(
+        "list",
+        help="View all expenses"
+    )
+
+    # Import command
+    subparsers.add_parser(
+        "import",
+        help="Import expenses from CSV"
+    )
+
+    args = parser.parse_args()
+
+    db.create_table()
     tracker = ExpenseTracker()
 
-    try:
-        expenses = load_expenses("data/expenses.csv")
+
+    if args.command == "add":
+
+        if args.amount <= 0:
+            parser.error("Amount must be greater than zero.")
+
+        if not validate_date(args.date):
+            parser.error("Invalid date. Use YYYY-MM-DD format.")
+
+        if not args.category.strip():
+            parser.error("Category cannot be empty.")
+
+        if not args.description.strip():
+            parser.error("Description cannot be empty.")
+
+        expense = Expense(
+            args.date,
+            args.category.strip().title(),
+            args.description.strip(),
+            args.amount
+        )
+
+        if tracker.add_expense(expense):
+            print("Expense added successfully!")
+        else:
+            print("This expense already exists. Skipped.")
+
+
+    elif args.command == "list":
+
+        expenses = tracker.get_all_expenses()
+
+        if not expenses:
+            print("No expenses found.")
 
         for expense in expenses:
-            tracker.add_expense(expense)
+            print(expense)
 
-    except (FileNotFoundError, ValueError) as error:
-        print("Error loading expenses:", error)
+    elif args.command == "summary":
 
-    print("\nWelcome to ExpenseAnalyzer!")
-    print("Total records loaded:", len(tracker.expenses))
+        expenses = tracker.get_all_expenses()
 
-    while True:
-        display_menu()
+        if args.month:
+            expenses = [
+                expense for expense in expenses
+                if expense.date.startswith(args.month)
+            ]
 
-        choice = input("Enter your choice: ")
+        total = sum(expense.amount for expense in expenses)
 
-        if choice == "1":
-            print("\nAll Expenses:")
+        print("Total expenses: Rs.", total)
 
-            print("{:<15} {:<15} {:<20} {:>10}".format(
-                "Date", "Category", "Description", "Amount"
-            ))
+        summary = {}
 
-            print("-" * 65)
+        for expense in expenses:
+            summary[expense.category] = (
+                summary.get(expense.category, 0)
+                + expense.amount
+            )
 
-            for expense in tracker.expenses:
-                print("{:<15} {:<15} {:<20} {:>10.2f}".format(
-                    expense.date,
-                    expense.category,
-                    expense.description,
-                    expense.amount
-                ))
+        print("\nCategory-wise summary:")
 
-        elif choice == "2":
-            print("\nTotal Expenses: Rs.", tracker.total_spent())
+        for category, amount in summary.items():
+            print(f"{category}: Rs. {amount:.2f}")
 
-        elif choice == "3":
-            print("\nCategory-wise Expenses:")
+    elif args.command == "import":
+        try:
+            expenses = load_expenses("data/expenses.csv")
+            imported = 0
+            skipped = 0
 
-            summary = tracker.category_summary()
+            for expense in expenses:
+                if tracker.add_expense(expense):
+                    imported += 1
+                else:
+                    skipped += 1
 
-            for category, amount in summary.items():
-                print(f"{category}: Rs. {amount:.2f}")
+            print(imported, "expenses imported successfully!")
+            print(skipped, "duplicate expenses skipped.")
 
-        elif choice == "4":
-            biggest = tracker.biggest_expense()
+        except (FileNotFoundError, ValueError) as error:
+            print("Import error:", error)
 
-            if biggest is None:
-                print("No expenses available.")
-            else:
-                print("\nBiggest Expense:")
-                print("Date:", biggest.date)
-                print("Description:", biggest.description)
-                print("Category:", biggest.category)
-                print("Amount: Rs.", biggest.amount)
-
-        elif choice == "5":
-            keyword = input("Enter description to search: ")
-
-            results = tracker.search_expenses(keyword)
-
-            if results:
-                print("\nSearch Results:")
-
-                for expense in results:
-                    print(expense)
-            else:
-                print("No matching expenses found.")
-
-        elif choice == "6":
-            date = input("Enter date (YYYY-MM-DD): ")
-            category = input("Enter category: ")
-            description = input("Enter description: ")
-
-            try:
-                amount = float(input("Enter amount: "))
-
-                if amount <= 0:
-                    print("Amount must be greater than zero.")
-                    continue
-
-                expense = Expense(
-                    date,
-                    category.strip().title(),
-                    description.strip(),
-                    amount
-                )
-
-                tracker.add_expense(expense)
-
-                save_expenses("data/expenses.csv", tracker.expenses)
-
-                print("Expense added and saved successfully!")
-
-            except ValueError:
-                print("Please enter a valid amount.")
-
-        elif choice == "7":
-            summary = tracker.category_summary()
-
-            export_report("report.json", summary)
-
-            print("Category report exported successfully!")
-
-        elif choice == "8":
-            print("Thank you for using ExpenseAnalyzer!")
-            break
-
-        else:
-            print("Invalid choice. Please try again.")
+if __name__ == "__main__":
+    main()
