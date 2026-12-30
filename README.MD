@@ -1,85 +1,113 @@
 # ExpenseAnalyzer
 
-## About the Project
-ExpenseAnalyzer is a Python-based application that helps users record, manage, search, and analyse their daily expenses using CSV and JSON files.
+ExpenseAnalyzer is a Python command-line application for recording and analysing
+expenses. It builds on the Week 1 CSV cleaning and Week 2 class/module work, and
+uses SQLite for persistent storage in Week 3.
 
 ## Features
-- Load expenses from a CSV file.
-- View all expense records.
-- Calculate total expenses.
-- Display category-wise expense summaries.
-- Identify the biggest expense.
-- Add new expense records.
-- Save expenses to a CSV file.
-- Search expenses by description (case-insensitive).
-- Export category-wise summaries to a JSON file.
-- Handle invalid expense amounts.
-- Interactive menu-driven interface.
 
-## Technologies Used
-- Python
-- CSV module
-- JSON module
-- Object-Oriented Programming (OOP)
+- Store expenses in an SQLite database (`expenses.db`).
+- Import cleaned expense records from a CSV file.
+- Prevent exact duplicate records from being imported twice.
+- Add, list, and summarise expenses from the command line.
+- Display category totals using SQL `GROUP BY`.
+- Filter summaries by month using a parameterised SQL `WHERE date LIKE ?` query.
+- Validate dates, categories, descriptions, and positive finite amounts.
+- Display friendly errors for missing files and invalid CSV data.
 
-## Project Structure
+## Requirements
+
+- Python 3.9 or later (no third-party packages required).
+
+## Project structure
 
 ```text
 ExpenseAnalyzer/
-│
 ├── data/
-│   ├── expenses.csv
-│   └── test_expenses.csv
-│
+│   └── expenses.csv
+├── db.py
 ├── main.py
-├── tracker.py
 ├── storage.py
-├── report.json
-├── README.md
+├── tracker.py
+├── README.MD
 └── .gitignore
 ```
 
-## How to Run
+The SQLite database is created automatically as `expenses.db` when a command runs.
+It is a local runtime file and is excluded from Git.
 
-1. Install Python.
-2. Open the project folder in VS Code.
-3. Open the terminal.
-4. Run:
+## Run the application
+
+Open a terminal in the project folder.
+
+Show available commands:
 
 ```bash
-python main.py
+python main.py --help
 ```
 
-5. Select an option from the menu.
+Import the default CSV file:
 
-## Sample Results
+```bash
+python main.py import
+```
 
-- Original records: 18
-- Total expenses before adding a new record: Rs. 4310
-- New expense added: Evening snacks
-- New expense amount: Rs. 50
-- Updated total expenses: Rs. 4360
-- Biggest expense: Headphones
-- Biggest expense amount: Rs. 1200
+Import a specific CSV file:
 
-## Python Concepts Practised
-- Classes and Objects
-- Constructors (`__init__`)
-- Special methods (`__str__`)
-- Methods and Functions
-- Modules and Imports
-- Lists and Dictionaries
-- CSV File Handling
-- JSON File Handling
-- Exception Handling
-- Case-insensitive Searching
+```bash
+python main.py import data/expenses.csv
+```
+
+Add an expense:
+
+```bash
+python main.py add --date 2026-12-30 --category Food --description Dinner --amount 200
+```
+
+List all expenses:
+
+```bash
+python main.py list
+```
+
+Show all-time summary:
+
+```bash
+python main.py summary
+```
+
+Show a monthly summary:
+
+```bash
+python main.py summary --month 2026-12
+```
+
+## Database and safety notes
+
+- SQL statements use `?` placeholders for values.
+- CSV rows are validated before being inserted.
+- Exact duplicates (same date, category, description, and amount) are skipped.
+- Re-running an import does not add the same records again.
+- `expenses.db` is local data; back it up separately if needed.
+
+## Technologies and concepts
+
+- Python
+- `sqlite3`
+- `csv` and `json`
+- `argparse`
+- Classes and modules
+- SQL `INSERT`, `SELECT`, `GROUP BY`, and parameterised queries
+- Exception handling and input validation
+
+## Internship progress
+
+- Week 1: CSV reader and expense summariser — completed.
+- Week 2: Classes, modules, and clean data — completed.
+- Week 3: SQLite integration, command-line arguments, and error handling — completed.
 
 ## Author
+
 Poovarasan R
 
-## Internship Project
-SkillMe - Python Engineering Internship
-
-## Project Progress
-- Week 1: CSV Reader and Expense Summariser – Completed.
-- Week 2: Classes, Modules and Clean Data – Completed.
+SkillMe — Python Engineering Internship
