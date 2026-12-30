@@ -1,6 +1,7 @@
 
 import sqlite3
 
+
 def create_table():
     conn = sqlite3.connect("expenses.db")
     cursor = conn.cursor()
@@ -55,6 +56,7 @@ def add_expense(expense):
 
     return True
 
+
 def get_all_expenses():
     conn = sqlite3.connect("expenses.db")
     cursor = conn.cursor()
@@ -62,12 +64,31 @@ def get_all_expenses():
     cursor.execute("""
         SELECT date, category, description, amount
         FROM expenses
+        ORDER BY date
     """)
 
     rows = cursor.fetchall()
     conn.close()
 
     return rows
+
+
+def get_expenses_by_month(month):
+    conn = sqlite3.connect("expenses.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT date, category, description, amount
+        FROM expenses
+        WHERE date LIKE ?
+        ORDER BY date
+    """, (month + "%",))
+
+    rows = cursor.fetchall()
+    conn.close()
+
+    return rows
+
 
 def totals_by_category():
     conn = sqlite3.connect("expenses.db")
@@ -84,27 +105,7 @@ def totals_by_category():
 
     return dict(results)
 
+
 if __name__ == "__main__":
     create_table()
-
-    test_expense = Expense(
-        "2026-12-29",
-        "Food",
-        "Test Lunch",
-        150
-    )
-
-    add_expense(test_expense)
-
-    print("Expense added successfully!")
-
-    expenses = get_all_expenses()
-
-    print("\nDatabase Expenses:")
-
-    for expense in expenses:
-        print(expense)
-
-    print("\nCategory Summary:")
-    print(totals_by_category())
-
+    print("Database table created successfully!")

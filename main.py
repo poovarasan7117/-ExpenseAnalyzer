@@ -5,12 +5,14 @@ from tracker import Expense, ExpenseTracker
 from storage import load_expenses
 import db
 
+
 def validate_date(date):
     try:
         datetime.strptime(date, "%Y-%m-%d")
         return True
     except ValueError:
         return False
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -48,9 +50,16 @@ def main():
     )
 
     # Import command
-    subparsers.add_parser(
+    import_parser = subparsers.add_parser(
         "import",
         help="Import expenses from CSV"
+    )
+
+    import_parser.add_argument(
+        "path",
+        nargs="?",
+        default="data/expenses.csv",
+        help="Path to the CSV file"
     )
 
     args = parser.parse_args()
@@ -58,7 +67,7 @@ def main():
     db.create_table()
     tracker = ExpenseTracker()
 
-
+    # Add expense
     if args.command == "add":
 
         if args.amount <= 0:
@@ -85,7 +94,7 @@ def main():
         else:
             print("This expense already exists. Skipped.")
 
-
+    # List expenses
     elif args.command == "list":
 
         expenses = tracker.get_all_expenses()
@@ -96,15 +105,24 @@ def main():
         for expense in expenses:
             print(expense)
 
+    # Summary
+
     elif args.command == "summary":
 
-        expenses = tracker.get_all_expenses()
-
         if args.month:
+            try:
+                datetime.strptime(args.month, "%Y-%m")
+            except ValueError:
+                parser.error("Invalid month. Use YYYY-MM format.")
+
+            rows = db.get_expenses_by_month(args.month)
             expenses = [
-                expense for expense in expenses
-                if expense.date.startswith(args.month)
+                Expense(date, category, description, amount)
+                for date, category, description, amount in rows
             ]
+
+        else:
+            expenses = tracker.get_all_expenses()
 
         total = sum(expense.amount for expense in expenses)
 
@@ -123,9 +141,13 @@ def main():
         for category, amount in summary.items():
             print(f"{category}: Rs. {amount:.2f}")
 
+
+    # Import CSV
     elif args.command == "import":
+
         try:
-            expenses = load_expenses("data/expenses.csv")
+            expenses = load_expenses(args.path)
+
             imported = 0
             skipped = 0
 
@@ -140,6 +162,7 @@ def main():
 
         except (FileNotFoundError, ValueError) as error:
             print("Import error:", error)
+
 
 if __name__ == "__main__":
     main()
